@@ -1066,7 +1066,8 @@
   };
 
   // ---------------------------------------------------------------- public
-  function paint(ctx, map, paths) {
+  // skip: decor types left out (the 3D view builds them as models instead)
+  function paint(ctx, map, paths, skip) {
     const th = THEMES[map.theme];
     const L = layout(map, paths);
     const rnd = D.rng(map.seed);
@@ -1074,7 +1075,7 @@
     L.water.forEach((wa) => paintWater(ctx, wa, rnd));
     th.path(ctx, paths, map.pathWidth, rnd);
     L.decor
-      .filter((d) => !d.top)
+      .filter((d) => !d.top && !(skip && skip[d.type]))
       .sort((a, b) => (a.type === 'flowers' || a.type === 'fern' ? -1 : 0) - (b.type === 'flowers' || b.type === 'fern' ? -1 : 0) || a.y - b.y)
       .forEach((d) => {
         const r2 = D.rng(d.seed || Math.floor(d.x * 7 + d.y * 13));
@@ -1085,6 +1086,10 @@
   MT.MapArt = {
     layout,
     paint,
+    // just the theme's ground (no track, water or scenery): the 3D view tiles it around the map
+    paintGround(ctx, map) {
+      THEMES[map.theme].ground(ctx, D.rng(map.seed));
+    },
     texture(scene, map, paths) {
       const key = 'map_' + map.id;
       if (!scene.textures.exists(key)) D.make(scene, key, W, H, (ctx) => paint(ctx, map, paths));

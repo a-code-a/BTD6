@@ -206,11 +206,16 @@
     },
   };
   const ULTIMATE = {
-    ninja: { name: 'Shadow Dojo', mech: 'Shuriken Storm', desc: 'A hidden temple with a giant ninja master. Huge spinning shurikens roll back down the track and slice everything in their way.' },
-    catapult: { name: 'Banana Castle', mech: 'Boulder Barrage', desc: 'A royal castle with a trebuchet on every tower. Volleys of 6 flaming boulders crash onto the strongest mutants.' },
-    potion: { name: 'Great Cauldron', mech: 'Acid Geysers', desc: 'A bubbling cauldron the size of a house. Acid geysers erupt under the mutants, melt them and leave acid pools behind.' },
-    fireman: { name: 'Bee-Do HQ', mech: 'Flood Wave', desc: 'The fire station of the future. Giant flood waves roll back down the track and wash every mutant far back.' },
-    vampire: { name: "Dracula's Castle", mech: 'Bat Cloud', desc: 'A haunted castle under a blood moon. Clouds of bats pour out, bite every mutant in range and heal you as they feed.' },
+    ninja: { name: 'Shadow Dojo', mech: 'Shuriken Storm', desc: 'A hidden temple with a giant ninja master. Huge spinning shurikens roll back down the track and slice everything in their way.',
+      max: { name: 'Thousand Blades', desc: 'Three giant shurikens roll down the track every time.' } },
+    catapult: { name: 'Banana Castle', mech: 'Boulder Barrage', desc: 'A royal castle with a trebuchet on every tower. Volleys of 6 flaming boulders crash onto the strongest mutants.',
+      max: { name: 'Siege Mode', desc: 'Volleys of 12 flaming boulders, and their fires burn twice as long.' } },
+    potion: { name: 'Great Cauldron', mech: 'Acid Geysers', desc: 'A bubbling cauldron the size of a house. Acid geysers erupt under the mutants, melt them and leave acid pools behind.',
+      max: { name: 'Eruption', desc: 'Three acid geysers erupt at once, under three different mutants.' } },
+    fireman: { name: 'Bee-Do HQ', mech: 'Flood Wave', desc: 'The fire station of the future. Giant flood waves roll back down the track and wash every mutant far back.',
+      max: { name: 'Tsunami', desc: 'A flood wave rolls down every path, hits twice as hard and washes mutants further back.' } },
+    vampire: { name: "Dracula's Castle", mech: 'Bat Cloud', desc: 'A haunted castle under a blood moon. Clouds of bats pour out, bite every mutant in range and heal you as they feed.',
+      max: { name: 'Blood Moon', desc: 'Three times as many bats, and they heal twice as many lives per round.' } },
   };
   Object.keys(FUSIONS).forEach((k) => {
     MT.TOWERS[k].fusion = FUSIONS[k];

@@ -244,6 +244,12 @@
         }
         if (this.dot && this.dot.left <= 0) this.dot = null;
       }
+      if (this.hunter) {
+        this.dist -= moved;
+        this.game.v3.huntMove(this, moved, dt);
+        this.auraMul = 1;
+        return;
+      }
       if (this.dist >= this.path.length) {
         this.game.leak(this);
         return;
@@ -529,7 +535,8 @@
       this.x += this.vx * dt;
       this.y += this.vy * dt;
       this.life -= dt;
-      if (this.life <= 0 || this.x < -60 || this.x > MT.CFG.MAP_W + 60 || this.y < -60 || this.y > MT.CFG.H + 60) {
+      const free = this.tower && this.tower.manual;
+      if (this.life <= 0 || (!free && (this.x < -60 || this.x > MT.CFG.MAP_W + 60 || this.y < -60 || this.y > MT.CFG.H + 60))) {
         if (this.explodeOnExpire && this.p.explode) g.explode(this.x, this.y, this.p, this.tower, this.hit);
         this.kill();
         return;
@@ -828,6 +835,8 @@
         if (s.rate < 900) s.rate /= 1 + MT.POWER.speed * n;
         if (s.flat) s.flat = Math.round(s.flat * (1 + MT.POWER.income * n));
         if (s.value) s.value = Math.round(s.value * (1 + MT.POWER.income * n));
+        // Dracula's Castle ★10 Blood Moon: its bites heal twice as many lives per round
+        if (n >= MT.POWER.max && s.healCap) s.healCap *= 2;
       }
       // heroes and every fusion tier can shoot down flying mutants; a Lab radar grants it too
       if (this.hero || this.fused || this.omega || (b && b.air)) s.air = true;
@@ -1089,11 +1098,12 @@
       const dx0 = t.x - this.x;
       // (the giant tiers are buildings: they turn round but never tilt)
       if (!this.landmark) this.tilt = U.clamp(Math.atan2(t.y - (this.y - 6), Math.abs(dx0) + 1), -0.75, 0.75);
-      const m = this.muzzle();
+      // a hero steered in 3D mode shoots from its own spot straight at the crosshair
+      const m = this.manual ? { x: this.x, y: this.y } : this.muzzle();
       const sx = m.x, sy = m.y;
       // lead the target a little
       const d = U.dist(sx, sy, t.x, t.y);
-      const lead = Math.min(0.5, d / s.proj.speed);
+      const lead = this.manual ? 0 : Math.min(0.5, d / s.proj.speed);
       const tp = t.path.at(t.dist + t.speedNow() * lead);
       const base = Math.atan2(tp.y - sy, tp.x - sx);
       let p = s.proj;
@@ -1108,9 +1118,11 @@
       if (chord) p = Object.assign({}, p, { dmg: Math.max(1, p.dmg) * 3, pierce: p.pierce * 2, r: (p.r || 10) * 1.5, knock: (p.knock || 0) + 6, scale: (p.scale || 1) * 1.5 });
       // Vector's REVERSE squid: a big one that shoves the mutants back where it lands
       if (s.reverse && this.shots % s.reverse.every === s.reverse.every - 1) p = Object.assign({}, p, { reverse: s.reverse, explode: null, pierce: 1, r: (p.r || 8) * 1.4, scale: (p.scale || 1) * 1.6 });
+      // a hero steered in 3D mode: Focus, Armory and headshot damage
+      if (this.manual) p = g.v3.heroProj(p, this);
       for (let i = 0; i < s.count; i++) {
         const a = base + (s.count > 1 ? ((i - (s.count - 1) / 2) * s.spread * Math.PI) / 180 : 0);
-        g.addProjectile(new Projectile(g, this, sx, sy, a, p, { range: s.range, bonusPierce: this.bonusPierce, target: t }));
+        g.addProjectile(new Projectile(g, this, sx, sy, a, p, { range: s.range * (this.manual ? 2 : 1), bonusPierce: this.bonusPierce, target: t }));
       }
       if (chord) {
         g.fx.ring(this.x, this.y - 10, 70, 0xff4081, { dur: 380 });

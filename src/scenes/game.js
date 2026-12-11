@@ -169,6 +169,8 @@
       this.gTop = this.add.graphics().setDepth(7000);
       this.ghost = this.add.image(0, 0, MT.TowerArt.key(this, 'banana', [0, 0, 0])).setScale(1 / S).setAlpha(0.75).setVisible(false).setDepth(5900);
 
+      // 3D hero mode (hotkey K), built the first time it is switched on
+      this.v3 = new MT.View3D(this);
       this.hud = new MT.HUD(this);
       // clickable / animated things on interactive maps
       this.mapFx = MT.MapFX.create(this);
@@ -189,6 +191,7 @@
       window.__mt = this;
       this.events.once('shutdown', () => {
         if (window.__mt === this) window.__mt = null;
+        this.v3.destroy();
         this.input.keyboard.removeAllListeners();
         // leaving from the pause menu: un-muffle the music again
         MT.Audio.muffle(false);
@@ -415,6 +418,8 @@
         MT.Audio.init();
         if (this.over) return;
         const k = ev.key;
+        // 3D mode keys (tower hotkeys in 2D): WASD walk, E use / take over, F pep talk, G grenade, V view
+        if (this.v3.active && /^[wasdevgf]$/i.test(k)) return;
         if (k === 'Escape') {
           if (this.spotting || this.powerPlacing || this.heroPick) this.cancelSpecial();
           else if (this.hud.powersOpen) this.hud.togglePowers(false);
@@ -426,8 +431,9 @@
           return;
         }
         if (this.paused) return;
-        if (k === ' ') {
+        if (k === ' ' || (k === 'Enter' && this.v3.active)) {
           ev.preventDefault && ev.preventDefault();
+          if (k === ' ' && this.v3.active) return;
           this.playButton();
           return;
         }
@@ -435,6 +441,7 @@
         if (k.length === 1 && k >= '1' && k <= '9') return this.hud.useAbilitySlot(+k - 1);
         const up = k.toUpperCase();
         if (up === 'P') return this.hud.togglePowers();
+        if (up === 'K') return this.v3.toggle();
         if (up === this.heroDef.key) return this.startPlacing(this.heroId);
         for (const id of MT.TOWER_ORDER) if (MT.TOWERS[id].key === up) return this.startPlacing(id);
         if (this.selected) {
@@ -1099,6 +1106,8 @@
     }
 
     findTarget(t) {
+      // the hero in 3D mode shoots whatever is under the crosshair
+      if (t.manual) return this.v3.target(t);
       return this.findTargetFrom(t, t.x, t.y, t.stats.range);
     }
 
@@ -1285,6 +1294,7 @@
     }
 
     popEnemy(e, tower) {
+      this.v3.onPop(e, tower);
       e.destroy();
       let cash = this.cashMul;
       if (e.gold) cash += e.gold;
@@ -1339,6 +1349,11 @@
           k.markAmp = e.markAmp;
         }
         k.reversed = e.reversed;
+        if (e.hunter) {
+          k.hunter = true;
+          k.x = e.x + off;
+          k.y = e.y;
+        }
         this.enemies.push(k);
         kids.push(k);
         if (k.boss) MT.Bosses.onSpawn(this, k);
@@ -1412,7 +1427,7 @@
 
     // El Macho's punches: the target and everything right next to it
     meleeHit(t, target) {
-      const p = t.stats.proj;
+      const p = t.manual ? this.v3.heroProj(t.stats.proj, t) : t.stats.proj;
       const r = p.r || 34;
       const list = [];
       for (const e of this.queryEnemies(target.x, target.y, r + 40)) {
@@ -1787,6 +1802,8 @@
       }
       // Gru's ASSAULT plan
       if (this.plan.assault) m *= 1 - this.plan.assault;
+      // 3D hero mode: the steered hero, station buffs, pep talks, Commander aura
+      m *= this.v3.rateMul(t);
       return m;
     }
 
@@ -1905,6 +1922,7 @@
         for (let i = 0; i < steps; i++) this.step(h);
       }
       this.renderFrame(time, delta / 1000);
+      this.v3.update(real);
       // boss music while one of the big endgame giants (or a villain) is on the field;
       // after the game is over the victory / defeat song keeps playing
       this.musicCheck -= real;
@@ -1979,6 +1997,7 @@
       }
       if (this.pickups.length > 40 || (this.pickups.length && this.pickups[0].done)) this.pickups = this.pickups.filter((p) => !p.done);
       MT.Powers.step(this, dt);
+      this.v3.step(dt);
       if (this.mode === 'classic' && this.roundActive && this.spawnIdx >= this.spawnList.length && this.enemies.length === 0) this.endRound();
       // changes between rounds are saved a moment later
       if (this.dirty && !this.roundActive) {

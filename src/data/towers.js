@@ -487,21 +487,36 @@
   };
   // The Ultimate form (three fused towers of the same kind): a completely new
   // giant with its own extra attack on top of the boosted super-tower attack.
+  // `max`: the extra its giant attack gets at POWER ★10 (see game/giants.js)
   const ULTIMATE = {
-    banana: { name: 'Banana Singularity', mech: 'Gravity Well', desc: 'Opens a golden black hole on the track that traps and crushes mutants, while its golden boomerangs keep flying.' },
-    fart: { name: 'Fart Hurricane', mech: 'Roaming Tornado', desc: 'Sends stink tornadoes down the track that blow mutants back and poison them.' },
-    rocket: { name: 'Doomsday Armada', mech: 'Artillery Barrage', desc: 'A missile tank that rains volleys of 8 artillery shells onto the strongest mutant.' },
-    freeze: { name: 'Eternal Winter', mech: 'Hailstorm', desc: 'An ice giant that drops huge icicles on everything around it, freezing small mutants and stunning giants.' },
-    jelly: { name: 'Jelly Abyss', mech: 'Acid Pools', desc: 'A giant jellyfish that leaves acid jelly pools on the track. Everything wading through is slowed and dissolved.' },
-    sniper: { name: 'Orbital Fortress', mech: 'Railgun', desc: 'Fires a railgun shot across the whole map that pierces every mutant in a line and shreds armor.' },
-    tesla: { name: 'Storm Titan', mech: 'Living Storm', desc: 'A storm-cloud giant. Lightning keeps striking mutants in its range from the sky.' },
-    pilot: { name: 'Sky Carrier', mech: 'Strafing Runs', desc: 'A flying aircraft carrier. Its bombers carpet-bomb the track around it every few seconds.' },
-    rockstar: { name: 'Minionstock Festival', mech: 'Bass Drop', desc: 'The whole band on one stage. Every beat hits everything in range; every 4th beat is a bass DROP that stuns and blasts mutants back.' },
-    nails: { name: 'Spike Colossus', mech: 'Spike Wall & Slam', desc: 'An iron golem that hammers whole walls of spikes onto the track and slams the ground, shooting nails everywhere.' },
-    sub: { name: 'Kraken King', mech: 'Tentacle Grab', desc: 'Tentacles burst out of the ground to hold and crush the strongest mutants in range.' },
-    farm: { name: 'Banana Planet', mech: 'Banana Moons & Interest', desc: 'Three banana moons orbit it and bonk mutants. Pays 3% interest on your bananas every round (up to $20,000).' },
-    lab: { name: "Nefario's Moon Base", mech: 'Clone Troopers', desc: 'Sends squads of minion clone troopers charging down the track into the mutants.' },
-    super: { name: 'Banana Multiverse', mech: 'Portal Strikes', desc: 'Opens portals next to mutants anywhere on the map and fires star blasts through them.' },
+    banana: { name: 'Banana Singularity', mech: 'Gravity Well', desc: 'Opens a golden black hole on the track that traps and crushes mutants, while its golden boomerangs keep flying.',
+      max: { name: 'Event Horizon', desc: 'Two bigger gravity wells at once, and every well collapses in a huge golden blast.' } },
+    fart: { name: 'Fart Hurricane', mech: 'Roaming Tornado', desc: 'Sends stink tornadoes down the track that blow mutants back and poison them.',
+      max: { name: 'Twin Twisters', desc: 'Two bigger tornadoes at a time that hit twice as hard.' } },
+    rocket: { name: 'Doomsday Armada', mech: 'Artillery Barrage', desc: 'A missile tank that rains volleys of 8 artillery shells onto the strongest mutant.',
+      max: { name: 'Nuclear Shell', desc: 'Every 2nd barrage ends with a nuke: a giant blast that shreds armor.' } },
+    freeze: { name: 'Eternal Winter', mech: 'Hailstorm', desc: 'An ice giant that drops huge icicles on everything around it, freezing small mutants and stunning giants.',
+      max: { name: 'Permafrost', desc: 'Two icicles at a time. They freeze giants twice as long and leave frost patches on the track.' } },
+    jelly: { name: 'Jelly Abyss', mech: 'Acid Pools', desc: 'A giant jellyfish that leaves acid jelly pools on the track. Everything wading through is slowed and dissolved.',
+      max: { name: 'Abyss Pools', desc: 'Bigger pools that last twice as long and glue small mutants in place.' } },
+    sniper: { name: 'Orbital Fortress', mech: 'Railgun', desc: 'Fires a railgun shot across the whole map that pierces every mutant in a line and shreds armor.',
+      max: { name: 'Tri-Rail', desc: 'Every railgun shot fires three beams that hit 50% harder, through the three strongest mutants.' } },
+    tesla: { name: 'Storm Titan', mech: 'Living Storm', desc: 'A storm-cloud giant. Lightning keeps striking mutants in its range from the sky.',
+      max: { name: 'Chain Storm', desc: 'Every lightning bolt jumps on to 3 more mutants.' } },
+    pilot: { name: 'Sky Carrier', mech: 'Strafing Runs', desc: 'A flying aircraft carrier. Its bombers carpet-bomb the track around it every few seconds.',
+      max: { name: 'Nuke Run', desc: 'On top of its usual runs, the bombers carpet-bomb the WHOLE track, on every path.' } },
+    rockstar: { name: 'Minionstock Festival', mech: 'Bass Drop', desc: 'The whole band on one stage. Every beat hits everything in range; every 4th beat is a bass DROP that stuns and blasts mutants back.',
+      max: { name: 'Mosh Pit', desc: 'Every bass DROP makes every tower in range attack 2x faster for 2s.' } },
+    nails: { name: 'Spike Colossus', mech: 'Spike Wall & Slam', desc: 'An iron golem that hammers whole walls of spikes onto the track and slams the ground, shooting nails everywhere.',
+      max: { name: 'Earthquake', desc: 'Spike walls twice as long, and it slams twice as often: every slam shakes the ground, hitting and stunning everything in range.' } },
+    sub: { name: 'Kraken King', mech: 'Tentacle Grab', desc: 'Tentacles burst out of the ground to hold and crush the strongest mutants in range.',
+      max: { name: 'Kraken Wrath', desc: 'Grabs 3 mutants at once and crushes them twice as hard.' } },
+    farm: { name: 'Banana Planet', mech: 'Banana Moons & Interest', desc: 'Three banana moons orbit it and bonk mutants. Pays 3% interest on your bananas every round (up to $20,000).',
+      max: { name: 'Golden Orbit', desc: 'Six banana moons, and 4% interest up to $40,000 every round.' } },
+    lab: { name: "Nefario's Moon Base", mech: 'Clone Troopers', desc: 'Sends squads of minion clone troopers charging down the track into the mutants.',
+      max: { name: 'Clone Army', desc: 'Squads of 8 clone troopers that plough through twice as many mutants.' } },
+    super: { name: 'Banana Multiverse', mech: 'Portal Strikes', desc: 'Opens portals next to mutants anywhere on the map and fires star blasts through them.',
+      max: { name: 'Multiverse Rift', desc: 'Every portal fires 4 star blasts, and portals open twice as often.' } },
   };
   Object.keys(FUSIONS).forEach((k) => {
     MT.TOWERS[k].fusion = FUSIONS[k];
@@ -514,6 +529,7 @@
     desc: 'A giant mech built from three different super towers: one powers its back, the others become its arms. Its core fires the Omega Beam, which mixes all three powers.',
     base: { range: 100, rate: 999, attack: 'omega' },
     paths: [],
+    max: { name: 'Omega Overload', desc: 'The Omega Beam charges every 3s instead of 5s and fires at two targets at once.' },
   };
   // what each part adds to the Omega Beam
   MT.OMEGA_ELEMENTS = {
@@ -525,7 +541,8 @@
   // POWER UP: an Ultimate or Omega Mech keeps growing with bananas, up to ★10.
   // Every star adds damage and attack speed to all of the tower's attacks. A
   // star's price follows the tower's own Ultimate price, so every kind of giant
-  // grows just as fast for what it costs.
+  // grows just as fast for what it costs. ★10 (MAX POWER) also unlocks the
+  // giant's own extra (`ultimate.max` / `MT.OMEGA.max`).
   MT.POWER = {
     max: 10,
     dmg: 0.35, // +35% damage per star

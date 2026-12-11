@@ -21,7 +21,7 @@ The game is plain HTML + JavaScript with no build step.
   Then open <http://localhost:8080>.
 - **GitHub Pages:** enable Pages for the repository root and it runs as is.
 
-Phaser and the fonts (Luckiest Guy and Fredoka) are vendored in `lib/` and `fonts/`, so the game also works offline.
+Phaser, Three.js (for the 3D hero mode) and the fonts (Luckiest Guy and Fredoka) are vendored in `lib/` and `fonts/`, so the game also works offline.
 
 ## How to play
 
@@ -46,6 +46,8 @@ Phaser and the fonts (Luckiest Guy and Fredoka) are vendored in `lib/` and `font
    ★10 power stars. Every star adds +35% damage and +4% attack speed to all of its attacks (and +20%
    income for the Banana Planet and the Moon Base). A star costs a share of that giant's own Ultimate
    price, so in the late game every kind of minion can grow as strong as the Banana Multiverse.
+   **★10 (MAX POWER)** also unlocks the giant's own extra, which changes how its extra attack works
+   (see the last column of the Ultimate table; the Omega Mech's **Omega Overload** fires two beams every 3 s).
 8. Click **MOVE** (or press `M`) to pick up any placed tower and put it somewhere else for a small fee.
 9. Beat the final round to earn a medal for that map and difficulty, then keep going in freeplay.
 10. The panel in the top-left corner previews the **next round** (click it to fold it away), so you
@@ -65,6 +67,49 @@ Phaser and the fonts (Luckiest Guy and Fredoka) are vendored in `lib/` and `font
     - Nail Minion: **Spread**, **Close** (near the tower) and **Far** (far end of the range); Smart
       Spikes add **Smart** (right in front of the leading mutant).
 14. **Powers** (button top right, hotkey `P`): one-use items you buy with Gru Coins, see below.
+15. **3D Hero Mode** (button **3D** top right, hotkey `K`): once your hero is on the map, jump into the
+    game as that hero. The same battle keeps running, now as a real 3D world: every mutant, tower, hero and
+    villain is a 3D model with cartoon outlines and shadows, and the map becomes a landscape (hills beside the
+    track, sunken ponds, rippling lava and goo, its scenery as 3D objects). Around the map lies **open land to
+    explore**: hills, rocks and trees (factory floors on indoor maps, streets in the city), with mountains, walls
+    or a skyline at its edge, the track running out to the **Wave Gate** where the next wave already waits
+    (sign: round and number of mutants), and to the purple exit portal.
+    - Click the view to grab the mouse. **WASD** walk, **Shift** sprint, **Space** jumps (once more in the air),
+      **mouse** look, **hold the left button** to shoot. You can land on rocks, roofs, crates and towers.
+      Every shot leaves the gun and flies exactly to the point under the crosshair (aimed at the ground, it hits
+      the ground there). A white X shows a hit, a red one a pop. **Enter** starts the next round.
+    - **First person** (default) gives the hero **FOCUS**: double damage, and **headshots** (gold crosshair)
+      deal triple on top. **V** switches to an over-the-shoulder view without Focus.
+    - **G** throws a **grenade** (6 s recharge). **Supply crates** parachute onto the map and the land around it
+      every round (bananas, hero XP, shorter cooldowns, health); the red ones hold a **power weapon**: Banana
+      Minigun (15 s), Rocket Launcher (12 rockets) or Freeze Blaster (18 s). Popped giants leave a **Power Orb**
+      (Rampage: the hero attacks twice as fast for 15 s).
+    - **Take over a tower**: walk up to it and press **E** to steer it in first person: it shoots where you aim
+      with +50% damage (headshots double), the right mouse button zooms (the Laser Sniper gets a real scope).
+      **E** lets go. Disabled towers are repaired with E instead, **F** gives a tower a pep talk (50% faster for
+      20 s). Towers near the hero fight 15% faster (Commander aura).
+    - **Stations** glow all over the map and the land around it (beams of light, also on the minimap). Hold **E**:
+      | Station | Effect | Recharge |
+      | --- | --- | --- |
+      | Turbo Generator | all towers attack 30% faster for 25 s | 60 s |
+      | Radar Dish | all Camo mutants revealed for 20 s | 55 s |
+      | Cryo Pump | every mutant on the field slowed 50% for 6 s | 45 s |
+      | Banana Tree | $150 + $25 per round | 40 s |
+      | Hero Armory | hero deals double damage, +2 pierce for 30 s | 50 s |
+
+      Every use levels a station up (up to Lv 3: longer, stronger, more bananas), but the noise often draws hunters.
+    - **Hunters**: while a round runs, packs of mutants leave the track to chase the hero (red on the minimap).
+      The hero has health (more with every level) that slowly comes back; jumping dodges their blows.
+      Knocked out, the hero is back at its starting spot after 7 s.
+    - **Side quests**: three new ones every round (pop mutants with the hero, headshots, hunters, steering a
+      tower, stations, crates, grenades, pops in mid-air, scouting the Wave Gate, a round without getting hit),
+      each worth bananas and hero XP. Walking up to the Wave Gate pays a scouting bonus once per round.
+    - **Golden bananas**: 8 per map, hidden on roofs and rocks and floating high over the land (you'll need
+      the double jump). Each pays 15 Gru Coins the first time you find it.
+    - Your towers keep fighting and keep their eyes (and barrels) on their targets. Pick a tower or power in
+      the shop and click the ground under the crosshair to place it (a 3D ghost and range ring show where);
+      **right-click** a tower to select it and upgrade it with `,` `.` `/`. `1`-`9` fire abilities.
+      **Esc** frees the mouse (for the shop), **K** goes back to the normal view.
 
 ### Game modes
 
@@ -124,6 +169,9 @@ your screen's real pixel density, so text stays sharp, and it re-adapts when you
 | `M` | Move the selected tower |
 | `Tab` | Cycle the targeting mode of the selected tower |
 | `P` | Open / close the powers panel |
+| `K` | 3D Hero Mode on / off (WASD walk, mouse aim, click to shoot) |
+| `Space` / `Enter` | In 3D: jump (twice) / start the next round |
+| `E` / `F` / `G` / `V` | In 3D: use a station (hold), take over or repair a tower / pep talk / grenade / first or third person |
 | `Backspace` / `Delete` | Sell selected tower |
 | `1` – `9` | Use the abilities in the ability bar |
 | `Esc` | Cancel placement, spot picking or a power, deselect, or pause |
@@ -189,27 +237,27 @@ flashes when an ability is ready again.
 
 ### Ultimate forms
 
-| Three... | Become | Extra attack |
-| --- | --- | --- |
-| Banana Overlords | Banana Singularity | Gravity Well: a golden black hole that traps and crushes mutants |
-| Fartnados | Fart Hurricane | Roaming Tornado that blows mutants back down the track |
-| Doomsday Launchers | Doomsday Armada | Artillery Barrage of 8 shells from a missile tank |
-| Absolute Zeros | Eternal Winter | Hailstorm of giant icicles |
-| Jelly Krakens | Jelly Abyss | Acid Pools that slow and dissolve |
-| Orbital Lasers | Orbital Fortress | Railgun that pierces a line across the whole map |
-| Thunder Gods | Storm Titan | Living Storm: constant lightning from the sky |
-| Minion Air Forces | Sky Carrier | Strafing Runs by bombers |
-| Rock Legends | Minionstock Festival | Bass Drop: every beat hits, every 4th stuns and knocks back |
-| Nailinators | Spike Colossus | Spike Walls and a nail-shooting Ground Slam |
-| Leviathans | Kraken King | Tentacle Grabs that hold and crush |
-| Banana Republics | Banana Planet | Orbiting Banana Moons + 3% interest per round |
-| Doomsday Labs | Nefario's Moon Base | Clone Troopers charging down the track |
-| Banana Galaxy Gods | Banana Multiverse | Portal Strikes anywhere on the map |
-| Shadow Shoguns | Shadow Dojo | Shuriken Storm rolling back down the track |
-| Royal Trebuchets | Banana Castle | Boulder Barrage of 6 flaming boulders |
-| Grand Alchemists | Great Cauldron | Acid Geysers under the mutants |
-| Bee-Do Brigades | Bee-Do HQ | Flood Waves that wash everything back |
-| Count Minionulas | Dracula's Castle | Bat Cloud that bites and heals you |
+| Three... | Become | Extra attack | ★10 MAX POWER extra |
+| --- | --- | --- | --- |
+| Banana Overlords | Banana Singularity | Gravity Well: a golden black hole that traps and crushes mutants | Event Horizon: two bigger wells that collapse in a golden blast |
+| Fartnados | Fart Hurricane | Roaming Tornado that blows mutants back down the track | Twin Twisters: two bigger tornadoes that hit twice as hard |
+| Doomsday Launchers | Doomsday Armada | Artillery Barrage of 8 shells from a missile tank | Nuclear Shell: every 2nd barrage ends with a nuke |
+| Absolute Zeros | Eternal Winter | Hailstorm of giant icicles | Permafrost: two icicles at a time, longer giant freeze, frost patches |
+| Jelly Krakens | Jelly Abyss | Acid Pools that slow and dissolve | Abyss Pools: bigger, twice as long, glue small mutants in place |
+| Orbital Lasers | Orbital Fortress | Railgun that pierces a line across the whole map | Tri-Rail: three railgun beams that hit 50% harder, through the three strongest mutants |
+| Thunder Gods | Storm Titan | Living Storm: constant lightning from the sky | Chain Storm: every bolt jumps to 3 more mutants |
+| Minion Air Forces | Sky Carrier | Strafing Runs by bombers | Nuke Run: bombers also carpet-bomb the WHOLE track, every path |
+| Rock Legends | Minionstock Festival | Bass Drop: every beat hits, every 4th stuns and knocks back | Mosh Pit: every DROP makes towers in range attack 2x faster for 2 s |
+| Nailinators | Spike Colossus | Spike Walls and a nail-shooting Ground Slam | Earthquake: double-length spike walls, slams twice as often, and every slam hits and stuns everything in range |
+| Leviathans | Kraken King | Tentacle Grabs that hold and crush | Kraken Wrath: 3 grabs at once, crushing twice as hard |
+| Banana Republics | Banana Planet | Orbiting Banana Moons + 3% interest per round | Golden Orbit: six moons, 4% interest up to $40,000 |
+| Doomsday Labs | Nefario's Moon Base | Clone Troopers charging down the track | Clone Army: squads of 8 troopers with twice the pierce |
+| Banana Galaxy Gods | Banana Multiverse | Portal Strikes anywhere on the map | Multiverse Rift: portals twice as often with 4 star blasts each |
+| Shadow Shoguns | Shadow Dojo | Shuriken Storm rolling back down the track | Thousand Blades: three giant shurikens every time |
+| Royal Trebuchets | Banana Castle | Boulder Barrage of 6 flaming boulders | Siege Mode: 12 boulders, fires burn twice as long |
+| Grand Alchemists | Great Cauldron | Acid Geysers under the mutants | Eruption: three geysers at once |
+| Bee-Do Brigades | Bee-Do HQ | Flood Waves that wash everything back | Tsunami: a flood wave down every path that hits twice as hard and pushes further |
+| Count Minionulas | Dracula's Castle | Bat Cloud that bites and heals you | Blood Moon: three times the bats, twice the healing |
 
 ### Heroes
 
@@ -320,11 +368,14 @@ is muffled while the game is paused.
 ```
 index.html            entry page (loads scripts in order)
 lib/phaser.min.js     Phaser 3.90 (MIT)
+lib/three.min.js      Three.js r158 (MIT), used by the 3D hero mode
 fonts/                Luckiest Guy (Apache 2.0), Fredoka (OFL)
 src/core/             config, save data (progress, meta progression, saved games), Web Audio synth, the songs
 src/art/              procedural painters: minions, towers, heroes, enemies, villains, maps, menu, effects/icons
 src/data/             towers & upgrades & fusions, heroes, enemies, rounds, maps
 src/game/             path, entities (enemy/projectile/tower), effects layer, abilities, giants, bosses,
+                      3D hero mode (view3d: renderer and controls, v3models: procedural 3D models,
+                      v3terrain: landscape from the map, v3actions: stations, crates and buffs),
                       boss battles, fusion, progress (coins, research, achievements), powers, saved games
 src/ui/               widgets (buttons/sliders/panels) and the in-game HUD
 src/scenes/           boot, main menu, map select, heroes, almanac, settings, boss select, Gru's Lab,

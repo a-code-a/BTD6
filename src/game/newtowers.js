@@ -345,7 +345,11 @@
       const e = G.leader(G.near(g, t, t.stats.range + 40).filter((x) => !x.flying));
       if (!e) return G.retry(t, 'saw', 0.4);
       t.aimAt(e);
-      G.spawn(g, { kind: 'saw', path: e.path, dist: e.dist + 70, end: e.dist - 650, speed: 330, hit: new Set(), tower: t, ph: 0 });
+      // ★10 Thousand Blades: three shurikens, one after the other
+      // (only the first one shoves giants back, so they stay in the Dojo's reach)
+      for (let i = 0, n = G.maxed(t) ? 3 : 1; i < n; i++) {
+        G.spawn(g, { kind: 'saw', path: e.path, dist: e.dist + 70 + i * 70, end: e.dist - 650, speed: 330, hit: new Set(), tower: t, ph: i, noPush: i > 0 });
+      }
       MT.Audio.play('shuriken');
       MT.Audio.play('swoosh');
     },
@@ -355,8 +359,10 @@
       const e = G.strongest(G.near(g, t, t.stats.range * 1.4));
       if (!e) return G.retry(t, 'barrage', 0.3);
       const m = t.muzzle();
-      const p = { tex: 'p_colossal', type: 'normal', shred: 3, explode: { r: 60, dmg: 16, pierce: 40 }, moabDmg: 140, cloud: { r: 34, dur: 2.5, dmg: 4, every: 0.4, pierce: 20 }, cloudKind: 'fire' };
-      for (let i = 0; i < 6; i++) {
+      // ★10 Siege Mode: 12 boulders, fires burn twice as long
+      const siege = G.maxed(t);
+      const p = { tex: 'p_colossal', type: 'normal', shred: 3, explode: { r: 60, dmg: 16, pierce: 40 }, moabDmg: 140, cloud: { r: 34, dur: siege ? 5 : 2.5, dmg: 4, every: 0.4, pierce: 20 }, cloudKind: 'fire' };
+      for (let i = 0, n = siege ? 12 : 6; i < n; i++) {
         const lead = e.path.at(e.dist + e.speedNow() * 0.9 + U.rand(-45, 45));
         G.spawn(g, { kind: 'shell', sx: m.x + U.rand(-50, 50), sy: m.y + U.rand(-6, 6), tx: lead.x + U.rand(-12, 12), ty: lead.y - (e.flying ? FLY : 0) + U.rand(-8, 8), age: 0, dur: 0.85, delay: i * 0.09, arc: 170, p, tower: t, tex: 'p_colossal', scale: 1.1, spin: 5, trail: 0xff7043 });
       }
@@ -367,19 +373,38 @@
       if (!G.every(t, 'geyser', 0.6, dt)) return;
       const list = G.near(g, t, t.stats.range).filter((x) => !x.flying);
       if (!list.length) return G.retry(t, 'geyser', 0.2);
-      const e = Math.random() < 0.5 ? G.strongest(list) : U.pick(list);
-      const q = e.path.at(e.dist + e.speedNow() * 0.35);
-      g.fx.ring(q.x, q.y, 34, 0x76ff03, { dur: 350 });
-      G.spawn(g, { kind: 'geyser', x: q.x, y: q.y, age: 0, dur: 0.35, tower: t });
+      // ★10 Eruption: three geysers at once, under different mutants
+      const used = new Set();
+      for (let i = 0, n = G.maxed(t) ? 3 : 1; i < n; i++) {
+        const free = list.filter((x) => !used.has(x));
+        if (!free.length) break;
+        const e = i === 0 && Math.random() < 0.5 ? G.strongest(free) : U.pick(free);
+        used.add(e);
+        const q = e.path.at(e.dist + e.speedNow() * 0.35);
+        g.fx.ring(q.x, q.y, 34, 0x76ff03, { dur: 350 });
+        G.spawn(g, { kind: 'geyser', x: q.x, y: q.y, age: 0, dur: 0.35 + i * 0.08, tower: t });
+      }
     },
     // Flood Wave: a wall of water washes everything back down the track
     fireman(g, t, dt) {
       if (!G.every(t, 'flood', 4, dt)) return;
-      const e = G.leader(G.near(g, t, t.stats.range + 60).filter((x) => !x.flying));
+      const ground = G.near(g, t, t.stats.range + 60).filter((x) => !x.flying);
+      const e = G.leader(ground);
       if (!e) return G.retry(t, 'flood', 0.4);
       t.aimAt(e);
-      floodWave(g, t, e.path, e.dist + 90, e.dist - 700, 360, { dmg: 10, moab: 450, push: 25, bossPush: 30 });
-      g.fx.floatText(t.x, t.y - 110, 'BEE-DO!', '#ff5252', 18);
+      if (G.maxed(t)) {
+        // ★10 Tsunami: a wave down every path, hitting twice as hard and washing mutants further back
+        const o = { dmg: 20, moab: 900, push: 40, bossPush: 45 };
+        g.paths.forEach((path) => {
+          const lead = G.leader(g.enemies.filter((x) => !x.dead && !x.flying && x.path === path));
+          const from = lead ? lead.dist + 90 : path.length;
+          floodWave(g, t, path, from, from - 800, 360, o);
+        });
+        g.fx.floatText(t.x, t.y - 110, 'TSUNAMI!', '#4fc3f7', 20);
+      } else {
+        floodWave(g, t, e.path, e.dist + 90, e.dist - 700, 360, { dmg: 10, moab: 450, push: 25, bossPush: 30 });
+        g.fx.floatText(t.x, t.y - 110, 'BEE-DO!', '#ff5252', 18);
+      }
       MT.Audio.play('beedoo');
       MT.Audio.play('splash');
     },
@@ -388,11 +413,14 @@
       if (!G.every(t, 'bats', 0.12, dt)) return;
       const list = G.near(g, t, t.stats.range);
       if (!list.length) return;
-      const e = U.pick(list);
-      const sx = t.x + U.rand(-34, 34), sy = t.y - 70 + U.rand(-10, 10);
-      const p = { tex: 'p_bat', speed: 520, dmg: 10, pierce: 2, type: 'normal', r: 8, homing: true, life: 1.6, moabDmg: 90 };
-      g.addProjectile(new MT.Projectile(g, t, sx, sy, Math.atan2(e.y - sy, e.x - sx) + U.rand(-0.5, 0.5), p, { range: 400, target: e }));
-      if (Math.random() < 0.15) MT.Audio.play('bat', sx);
+      // ★10 Blood Moon: three times as many bats
+      for (let i = 0, n = G.maxed(t) ? 3 : 1; i < n; i++) {
+        const e = U.pick(list);
+        const sx = t.x + U.rand(-34, 34), sy = t.y - 70 + U.rand(-10, 10);
+        const p = { tex: 'p_bat', speed: 520, dmg: 10, pierce: 2, type: 'normal', r: 8, homing: true, life: 1.6, moabDmg: 90 };
+        g.addProjectile(new MT.Projectile(g, t, sx, sy, Math.atan2(e.y - sy, e.x - sx) + U.rand(-0.5, 0.5), p, { range: 400, target: e }));
+      }
+      if (Math.random() < 0.15) MT.Audio.play('bat', t.x);
     },
   });
 
@@ -408,7 +436,7 @@
         o.hit.add(e.id);
         if (e.boss) {
           g.applyHit(e, { dmg: 0, moabDmg: 600, type: 'normal' }, o.tower);
-          e.dist = Math.max(0, e.dist - 15);
+          if (!o.noPush) e.dist = Math.max(0, e.dist - 15);
         } else {
           const kids = g.applyHit(e, { dmg: 20, knock: 6, type: 'sharp', armored: true, decamo: true }, o.tower);
           if (kids) kids.forEach((k) => o.hit.add(k.id));

@@ -419,8 +419,25 @@
         ? `★ ${f.ultimate.mech}: ${f.ultimate.desc} Plus 2.5x damage and a stronger ability.`
         : f.desc;
       const descT = add(MT.text(s, 24, y + 34, desc, 12, { ox: 0, oy: 0, wrap: 212, color: '#e8f1ff', strokeThickness: 3, align: 'left' }));
-      const statY = y + 42 + descT.height;
-      add(MT.text(s, 24, statY, this.statLines(t).join('\n'), 13, { ox: 0, oy: 0, color: '#b8ffb0', strokeThickness: 3, align: 'left', lineSpacing: 2 }));
+      const statT = add(MT.text(s, 24, y + 42 + descT.height, this.statLines(t).join('\n'), 13, { ox: 0, oy: 0, color: '#b8ffb0', strokeThickness: 3, align: 'left', lineSpacing: 2 }));
+      // everything has to end above the ability at the bottom of the card (one more line for MAX POWER)
+      const M = t.ultimate && f.ultimate.max;
+      const abTop = y + h - 62;
+      const fits = () => statT.y + statT.height + (M ? 18 : 0) <= abTop;
+      if (!fits()) {
+        descT.setFontSize(11);
+        statT.setY(y + 40 + descT.height);
+      }
+      if (!fits()) statT.setFontSize(12).setLineSpacing(0);
+      // the MAX POWER extra: the goal before ★10, gold once it is unlocked (hover for the details)
+      if (M) {
+        const on = t.powerLv >= MT.POWER.max;
+        const mt = add(MT.text(s, 24, statT.y + statT.height + 2, `${on ? '★10 MAX POWER' : 'At ★10'}: ${M.name}${on ? '  ✔' : ''}`, 11, { ox: 0, oy: 0, color: on ? '#ffd54f' : '#c9a8ff', strokeThickness: 3 }));
+        if (mt.width > 212) mt.setScale(212 / mt.width);
+        mt.setInteractive({ useHandCursor: true });
+        mt.on('pointerover', () => this.tip.show(X0 - 268, 300, `★10 MAX POWER: ${M.name}`, M.desc + (on ? '\nUnlocked!' : '\nPOWER UP this giant to ★10 to unlock it.')));
+        mt.on('pointerout', () => this.tip.hide());
+      }
       const A = MT.ABILITIES[t.stats.ability];
       if (A) {
         const ay = y + h - 52;
@@ -435,7 +452,11 @@
       add(MT.UI.panel(s, 12, y, 236, 316, 'card'));
       add(MT.text(s, 130, y + 18, 'OMEGA MECH' + (t.powerLv ? `  ★${t.powerLv}` : ''), 16, { title: true, color: '#ffffff' }));
       const elems = t.subs.map((u) => MT.OMEGA_ELEMENTS[u.type]).join(', ');
-      const beamT = add(MT.text(s, 24, y + 32, `Omega Beam every 5s pierces the whole map: ${elems}.`, 11, { ox: 0, oy: 0, wrap: 212, color: '#ffd83a', strokeThickness: 3, align: 'left' }));
+      const on = t.powerLv >= MT.POWER.max;
+      const beam = on
+        ? `★10 ${MT.OMEGA.max.name}: TWO Omega Beams every 3s pierce the whole map: ${elems}.`
+        : `Omega Beam every 5s pierces the whole map: ${elems}. At ★10: two beams every 3s.`;
+      const beamT = add(MT.text(s, 24, y + 32, beam, 11, { ox: 0, oy: 0, wrap: 212, color: on ? '#ffd54f' : '#ffd83a', strokeThickness: 3, align: 'left' }));
       const top = y + 38 + beamT.height;
       const slotName = ['BACK', 'LEFT ARM', 'RIGHT ARM'];
       t.subs.forEach((u, i) => {
@@ -523,7 +544,9 @@
           const st = MT.Fusion.powerStatus(s, t);
           const now = t.powerLv ? `Now ${this.powerLine(t)}\n` : '';
           const next = st.max ? 'This giant is at full power!' : `Next ${this.powerLine(t, t.powerLv + 1)}\nCost: ${U.money(st.cost || 0)}   ·   Hotkey: ,`;
-          this.tip.show(X0 - 268, 400, 'POWER UP', `Pour bananas into this giant to make it even stronger. Every ★ adds +${Math.round(P.dmg * 100)}% damage and +${Math.round(P.speed * 100)}% speed to all of its attacks, up to ★${P.max}.\n${now}${next}`);
+          const M = t.omega ? MT.OMEGA.max : t.def.fusion.ultimate.max;
+          const extra = M ? `\n★${P.max} MAX POWER unlocks ${M.name}: ${M.desc}` + (st.max ? '  ✔' : '') : '';
+          this.tip.show(X0 - 268, 360, 'POWER UP', `Pour bananas into this giant to make it even stronger. Every ★ adds +${Math.round(P.dmg * 100)}% damage and +${Math.round(P.speed * 100)}% speed to all of its attacks, up to ★${P.max}.${extra}\n${now}${next}`);
         },
       }));
     }
@@ -1075,6 +1098,13 @@
         style: 'orange', icon: 'ic_power', label: 'POWERS', size: 16, iconSize: 0.6,
         onClick: () => this.togglePowers(),
         onHover: (on) => (on ? this.tip.show(bx - 130, 54, 'Powers  ·  hotkey P', 'One-use items: peels, sprinklers, freeze bombs, cash, boosts and lives. Buy more with Gru Coins in Gru\'s Lab.') : this.tip.hide()),
+      }).setDepth(DEPTH + 3);
+      // 3D hero mode: walk the map as the hero and pop the mutants yourself
+      const tx = bx - 66 - 40;
+      this.v3Btn = new MT.UI.Button(s, tx, 28, 64, 40, {
+        style: 'green', label: '3D', size: 20,
+        onClick: () => s.v3.toggle(),
+        onHover: (on) => (on ? this.tip.show(tx - 150, 54, '3D Hero Mode  ·  hotkey K', 'Walk the map as your hero (WASD) and pop the mutants yourself with the mouse. Your towers keep fighting. Press K again for the normal view.') : this.tip.hide()),
       }).setDepth(DEPTH + 3);
       const c = (this.pwPanel = s.add.container(bx + 66 - 250, 54).setDepth(DEPTH + 3).setVisible(false));
       c.add(MT.UI.panel(s, 0, 0, 250, 30 + MT.POWER_ORDER.length * 54, 'denim'));

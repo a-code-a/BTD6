@@ -316,7 +316,7 @@
             p.add(ui);
           }
           p.add(MT.text(this, 590, y + 4, `ULTIMATE: ${U.name}  ·  ${U.mech}`, 16, { title: true, ox: 0, oy: 0, align: 'left', color: '#ff9cf0' }));
-          p.add(MT.text(this, 590, y + 26, `${U.desc} POWER UP it with bananas, up to ★${MT.POWER.max}.`, 13, { ox: 0, oy: 0, align: 'left', wrap: 630, strokeThickness: 3 }));
+          p.add(MT.text(this, 590, y + 26, `${U.desc} POWER UP it with bananas, up to ★${MT.POWER.max}.` + (U.max ? ` At ★${MT.POWER.max} MAX POWER it unlocks ${U.max.name}: ${U.max.desc}` : ''), 13, { ox: 0, oy: 0, align: 'left', wrap: 630, strokeThickness: 3 }));
         }
       }
     }

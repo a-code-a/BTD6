@@ -324,8 +324,11 @@
     game.fx.glow.particleTint = 0xffe082;
     game.fx.glow.explode(14 + n * 2, t.x, t.y - 30);
     if (n >= MT.POWER.max) {
+      // ★10 unlocks the giant's own MAX POWER extra
+      const M = t.omega ? MT.OMEGA.max : t.def.fusion.ultimate.max;
       game.fx.screenFlash(col, 0.3, 500);
-      game.fx.bigText('MAX POWER!', '#ffd54f', 54, t.name + ' ★' + n);
+      game.fx.bigText('MAX POWER!', '#ffd54f', 54, t.name + ' ★' + n + (M ? `  ·  ${M.name} unlocked!` : ''));
+      if (M) game.hud.toast(`${M.name}: ${M.desc}`, 3600);
       game.shake(0.2);
       MT.Audio.play('fusionBoom');
     } else {
